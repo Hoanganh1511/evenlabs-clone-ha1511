@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm dlx shadcn@latest add button textarea select card progress badge slider tabs scroll-area separator avatar --yes)",
+      "Bash(pnpm add lucide-react class-variance-authority)",
+      "Bash(pnpm dlx shadcn@latest add dropdown-menu --yes)",
+      "Bash(sed -i \"s/router.push\\(''\\\\/''\\)/router.push\\(''\\\\/generate''\\)/g\" \"/c/Users/PC/Documents/personal_projects/evenlabs-clone-ha1511/frontend/src/app/\\(auth\\)/login/page.tsx\")",
+      "Bash(sed -i \"s/router.push\\(''\\\\/''\\)/router.push\\(''\\\\/generate''\\)/g\" \"/c/Users/PC/Documents/personal_projects/evenlabs-clone-ha1511/frontend/src/app/\\(auth\\)/register/page.tsx\")"
+    ]
+  }
+}

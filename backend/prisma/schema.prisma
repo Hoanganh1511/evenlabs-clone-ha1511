@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Better Auth manages id, name, email, emailVerified, image, createdAt, updatedAt
+// Các field còn lại là custom của app
+model User {
+  id                   String      @id
+  name                 String
+  email                String      @unique
+  emailVerified        Boolean
+  image                String?
+  createdAt            DateTime
+  updatedAt            DateTime
+  paddleCustomerId     String?     @unique
+  paddleSubscriptionId String?     @unique
+  plan                 Plan        @default(FREE)
+  monthlyCharLimit     Int         @default(10000)
+  monthlyCharUsed      Int         @default(0)
+  billingPeriodStart   DateTime    @default(now())
+  sessions             Session[]
+  accounts             Account[]
+  audioFiles           AudioFile[]
+  voiceClones          VoiceClone[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+}
+
+model VoiceClone {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  r2Key       String
+  status      String   @default("processing") // processing | ready | failed
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model AudioFile {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  r2Key     String
+  text      String
+  voiceId   String
+  charCount Int
+  format    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
