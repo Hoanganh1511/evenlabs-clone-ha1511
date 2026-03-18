@@ -1,52 +1,63 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { trpc } from '@/lib/trpc'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { cn } from '@/lib/utils'
-import { Play, Pause, Download, Loader2 } from 'lucide-react'
+import { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import { Play, Pause, Download } from "lucide-react";
 
 const VOICES = [
-  { id: 'alloy',   name: 'Alloy',   description: 'Neutral' },
-  { id: 'echo',    name: 'Echo',    description: 'Deep' },
-  { id: 'fable',   name: 'Fable',   description: 'Expressive' },
-  { id: 'onyx',    name: 'Onyx',    description: 'Resonant' },
-  { id: 'nova',    name: 'Nova',    description: 'Warm' },
-  { id: 'shimmer', name: 'Shimmer', description: 'Clear' },
-]
-const MAX_CHARS = 5000
+  { id: "alloy",   name: "Alloy",   description: "Neutral" },
+  { id: "echo",    name: "Echo",    description: "Deep" },
+  { id: "fable",   name: "Fable",   description: "Expressive" },
+  { id: "onyx",    name: "Onyx",    description: "Resonant" },
+  { id: "nova",    name: "Nova",    description: "Warm" },
+  { id: "shimmer", name: "Shimmer", description: "Clear" },
+];
+const MAX_CHARS = 5000;
 
 export default function GeneratePage() {
-  const [text, setText] = useState('')
-  const [selectedVoice, setSelectedVoice] = useState(VOICES[0].id)
-  const [audioUrl, setAudioUrl] = useState<string | null>(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
+  const [text, setText] = useState("");
+  const [selectedVoice, setSelectedVoice] = useState(VOICES[0].id);
+  const [audioUrl] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
 
-  const generate = trpc.tts.generate.useMutation({
-    onSuccess: (data) => { setAudioUrl(data.url); setIsPlaying(false) },
-  })
+  // TEST: gọi thử tRPC — xóa sau khi hiểu luồng
+  const hello = trpc.tts.hello.useQuery({ name: "Tuấn Anh" });
+
+  // const generate = trpc.tts.generate.useMutation({
+  //   onSuccess: (data) => { setAudioUrl(data.url); setIsPlaying(false); },
+  // });
 
   function handlePlayPause() {
-    if (!audioEl) return
-    if (isPlaying) { audioEl.pause(); setIsPlaying(false) }
-    else { audioEl.play(); setIsPlaying(true) }
+    if (!audioEl) return;
+    if (isPlaying) { audioEl.pause(); setIsPlaying(false); }
+    else { audioEl.play(); setIsPlaying(true); }
   }
   function handleAudioRef(el: HTMLAudioElement | null) {
-    setAudioEl(el)
-    if (el) el.onended = () => setIsPlaying(false)
+    setAudioEl(el);
+    if (el) el.onended = () => setIsPlaying(false);
   }
   function handleDownload() {
-    if (!audioUrl) return
-    const a = document.createElement('a')
-    a.href = audioUrl
-    a.download = `speech-${Date.now()}.mp3`
-    a.click()
+    if (!audioUrl) return;
+    const a = document.createElement("a");
+    a.href = audioUrl;
+    a.download = `speech-${Date.now()}.mp3`;
+    a.click();
   }
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-10 space-y-6">
+      {/* TEST BLOCK — xóa sau khi hiểu luồng */}
+      <div className="rounded-md border border-dashed px-4 py-3 text-sm">
+        <p className="font-medium">tRPC test:</p>
+        {hello.isLoading && <p className="text-muted-foreground">Loading...</p>}
+        {hello.data && <p className="text-green-500">{hello.data.message}</p>}
+        {hello.error && <p className="text-destructive">{hello.error.message}</p>}
+      </div>
+
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Text to Speech</h1>
         <p className="text-sm text-muted-foreground mt-1">Convert text to natural-sounding audio</p>
@@ -60,10 +71,10 @@ export default function GeneratePage() {
               key={voice.id}
               onClick={() => setSelectedVoice(voice.id)}
               className={cn(
-                'flex flex-col items-start rounded-lg border px-3 py-2.5 text-left text-sm transition-colors',
+                "flex flex-col items-start rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
                 selectedVoice === voice.id
-                  ? 'border-foreground bg-secondary'
-                  : 'border-border hover:border-foreground/30 hover:bg-secondary/50'
+                  ? "border-foreground bg-secondary"
+                  : "border-border hover:border-foreground/30 hover:bg-secondary/50",
               )}
             >
               <span className="font-medium">{voice.name}</span>
@@ -89,20 +100,13 @@ export default function GeneratePage() {
       </div>
 
       <Button
-        className="w-full" size="lg"
-        disabled={!text.trim() || generate.isPending}
-        onClick={() => generate.mutate({ text, voiceId: selectedVoice })}
+        className="w-full"
+        size="lg"
+        disabled={!text.trim()}
+        onClick={() => {/* generate.mutate({ text, voiceId: selectedVoice }) */}}
       >
-        {generate.isPending
-          ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Generating...</>
-          : 'Generate Speech'}
+        Generate Speech
       </Button>
-
-      {generate.error && (
-        <p className="text-sm text-destructive border border-destructive/30 rounded-md px-3 py-2">
-          {generate.error.message}
-        </p>
-      )}
 
       {audioUrl && (
         <div className="rounded-lg border border-border bg-secondary/30 px-4 py-3 flex items-center gap-3">
@@ -122,5 +126,5 @@ export default function GeneratePage() {
         </div>
       )}
     </div>
-  )
+  );
 }

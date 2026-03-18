@@ -8,25 +8,40 @@ datasource db {
 }
 
 // Better Auth manages id, name, email, emailVerified, image, createdAt, updatedAt
-// Các field còn lại là custom của app
 model User {
-  id                   String      @id
-  name                 String
-  email                String      @unique
-  emailVerified        Boolean
-  image                String?
-  createdAt            DateTime
-  updatedAt            DateTime
-  paddleCustomerId     String?     @unique
-  paddleSubscriptionId String?     @unique
-  plan                 Plan        @default(FREE)
-  monthlyCharLimit     Int         @default(10000)
-  monthlyCharUsed      Int         @default(0)
-  billingPeriodStart   DateTime    @default(now())
-  sessions             Session[]
-  accounts             Account[]
-  audioFiles           AudioFile[]
-  voiceClones          VoiceClone[]
+  id            String     @id
+  name          String
+  email         String     @unique
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime
+  updatedAt     DateTime
+  sessions      Session[]
+  accounts      Account[]
+  documents     Document[]
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filename  String
+  r2Key     String
+  type      String?  // "contract" | "report" | "letter" | "other"
+  createdAt DateTime @default(now())
+  review    Review?
+
+  @@index([userId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  documentId String   @unique
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  summary    String
+  risks      Json     // [{ clause, risk, severity: "high"|"medium"|"low" }]
+  keyTerms   Json     // [{ term, explanation }]
+  createdAt  DateTime @default(now())
 }
 
 model Session {
@@ -65,38 +80,4 @@ model Verification {
   expiresAt  DateTime
   createdAt  DateTime?
   updatedAt  DateTime?
-}
-
-model VoiceClone {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name        String
-  description String?
-  r2Key       String
-  status      String   @default("processing") // processing | ready | failed
-  createdAt   DateTime @default(now())
-
-  @@index([userId])
-}
-
-model AudioFile {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  r2Key     String
-  text      String
-  voiceId   String
-  charCount Int
-  format    String
-  createdAt DateTime @default(now())
-
-  @@index([userId])
-}
-
-enum Plan {
-  FREE
-  STARTER
-  PRO
-  ENTERPRISE
 }

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm build:*)",
+      "Bash(pnpm db:push)",
+      "Bash(pnpm db:generate)"
+    ]
+  }
+}

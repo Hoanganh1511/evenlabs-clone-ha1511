@@ -1,12 +1,9 @@
-import { router } from '../trpc'
-import { ttsRouter } from './tts'
-import { billingRouter } from './billing'
-import { voicesRouter } from './voices'
-
+import { router } from "../trpc";
+import { ttsRouter } from "./tts";
+import { documentRouter } from "./document";
 export const appRouter = router({
   tts: ttsRouter,
-  billing: billingRouter,
-  voices: voicesRouter,
-})
+  document: documentRouter,
+});
 
-export type AppRouter = typeof appRouter
+export type AppRouter = typeof appRouter;

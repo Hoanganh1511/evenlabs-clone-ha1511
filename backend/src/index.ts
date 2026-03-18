@@ -3,17 +3,7 @@ import cors from "@fastify/cors";
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import { appRouter } from "./routers/_app";
 import { createContext } from "./context";
-import { registerWebhookRoutes } from "./webhook";
 import { auth } from "./lib/auth";
-import * as Sentry from "@sentry/node";
-
-// Chỉ init Sentry khi có DSN thật
-if (process.env.SENTRY_DSN && !process.env.SENTRY_DSN.includes("...")) {
-  Sentry.init({
-    dsn: process.env.SENTRY_DSN,
-    environment: process.env.NODE_ENV ?? "development",
-  });
-}
 
 async function main() {
   const server = Fastify({ logger: true });
@@ -23,7 +13,7 @@ async function main() {
     credentials: true,
   });
 
-  // Better Auth — dùng Web API fetch handler, tương thích Fastify v5
+  // Better Auth — xử lý login / register / session
   server.all("/api/auth/*", async (req, reply) => {
     const url = `http://${req.headers.host}${req.url}`;
     const webRequest = new Request(url, {
@@ -36,15 +26,12 @@ async function main() {
     });
 
     const response = await auth.handler(webRequest);
-
     reply.status(response.status);
     response.headers.forEach((value, key) => reply.header(key, value));
     return reply.send(await response.text());
   });
 
-  // Paddle webhook
-  await server.register(registerWebhookRoutes);
-
+  // tRPC
   await server.register(fastifyTRPCPlugin, {
     prefix: "/trpc",
     trpcOptions: { router: appRouter, createContext },
